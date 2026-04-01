@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GW RAJ FF Tournament Entry</title>
+
+<style>
+body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:20px}
+.container{max-width:420px;margin:auto;background:#1c1c1c;padding:20px;border-radius:12px;box-shadow:0 0 12px rgba(255,100,0,.5)}
+input,button{width:100%;padding:10px;margin:8px 0;border-radius:6px;border:none}
+button{background:orange;font-weight:bold;cursor:pointer}
+button:hover{background:darkorange}
+.upi{margin-top:6px;color:#00ffcc}
+.qr img{width:200px;margin-top:12px;border-radius:10px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>🔥 GW RAJ FF Tournament 🔥</h2>
+<p>Entry Fee: ₹200 per team</p>
+
+<form id="regForm">
+  <input name="team" type="text" placeholder="Team Name" required>
+  <input name="leader" type="text" placeholder="Leader Name" required>
+  <input name="mobile" type="tel" placeholder="Mobile Number" required>
+  <input name="uid" type="text" placeholder="Free Fire UID" required>
+
+  <!-- Screenshot -->
+  <input type="file" name="screenshot" accept="image/*" required>
+
+  <!-- Buttons -->
+  <button type="button" onclick="payNow()">Pay Now</button>
+  <button type="button" onclick="confirmPayment()">I Have Paid</button>
+  <button type="submit" id="submitBtn" disabled>Submit Entry</button>
+</form>
+
+<div class="upi">UPI ID: rajshukla8046@okhdfcbank</div>
+
+<div class="qr">
+<p>Scan & Pay</p>
+<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=rajshukla8046@okhdfcbank&pn=GW%20RAJ%20FF&am=200&cu=INR">
+</div>
+
+</div>
+
+<script>
+  const tournamentName = "FF_MATCH_003"; // 👈 yaha change karega
+
+// Pay
+function payNow(){
+  alert("Pay ₹200 and then click 'I Have Paid'");
+}
+
+// Enable submit
+function confirmPayment(){
+  document.getElementById("submitBtn").disabled = false;
+  alert("✅ Payment confirmed, now submit");
+}
+
+const form = document.getElementById('regForm');
+
+// Device block
+if(localStorage.getItem("registered_" + tournamentName)){
+  alert("❌ Already registered");
+  form.style.display = "none";
+}
+form.addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  const file = form.screenshot.files[0];
+
+if(!file){
+  alert("❌ Screenshot upload karo");
+  return;
+}
+
+const reader = new FileReader();
+
+reader.onload = async function(){
+
+    const data = {
+  team: form.team.value,
+  leader: form.leader.value,
+  mobile: form.mobile.value,
+  uid: form.uid.value,
+  tournament: tournamentName, // ✅ correct
+  screenshot: reader.result
+};
+
+    const res = await fetch("https://script.google.com/macros/s/AKfycbwPT3QxjTtwXls-1OHxmpRy-tOrz_VP6lpf6JVnM1WcReZqjODUdnjtIe4b7v63VElWnw/exec", {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+
+    const text = await res.text();
+
+    if(text === "duplicate"){
+      alert("❌ Already registered for this tournament");
+      return;
+    }
+
+    // ✅ success ke baad
+    localStorage.setItem("registered_" + tournamentName, "yes");
+    alert("✅ Entry Submitted");
+    form.reset();
+  };
+
+  reader.readAsDataURL(file);
+});
+
+</script>
+
+</body>
+</html>
